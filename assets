@@ -1,0 +1,14 @@
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(20, 17, 14, 0.45) 0%, rgba(20, 17, 14, 0.92) 72%),
+    linear-gradient(180deg, rgba(20, 17, 14, 0.78), rgba(20, 17, 14, 0.92)),
+    url("assets/tangut-bg.jpg") center / cover fixed no-repeat;
+}
+
+@media (max-width: 760px) {
+  body {
+    background-attachment: scroll;
+  }
+}

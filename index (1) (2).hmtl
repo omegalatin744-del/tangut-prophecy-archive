@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Tangut Prophecy — Архив</title>
+  <style>
+    :root {
+      --bg: #14110e;
+      --paper: #231c15;
+      --paper-light: #352a1f;
+      --ink: #ede3d2;
+      --muted: #b6a68f;
+      --bronze: #6e5636;
+      --amber: #d89b3c;
+      --amber-glow: #f0be65;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.5;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(20, 17, 14, 0.45) 0%, rgba(20, 17, 14, 0.93) 74%),
+        linear-gradient(180deg, rgba(20, 17, 14, 0.78), rgba(20, 17, 14, 0.92)),
+        url("assets/tangut-bg.jpg") center / cover fixed no-repeat;
+    }
+
+    .banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      min-height: 128px;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--bronze);
+      background:
+        linear-gradient(90deg, rgba(20, 17, 14, 0.88) 0%, rgba(20, 17, 14, 0.55) 55%, rgba(20, 17, 14, 0.88) 100%),
+        linear-gradient(180deg, rgba(20, 17, 14, 0.35), rgba(20, 17, 14, 0.85)),
+        url("assets/banner.jpg") center 42% / cover no-repeat;
+    }
+
+    .banner h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 38px);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .banner .sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 2px;
+    }
+
+    .lang {
+      display: inline-flex;
+      border: 1px solid var(--bronze);
+      border-radius: 6px;
+      overflow: hidden;
+      background: rgba(35, 28, 21, 0.92);
+    }
+
+    .lang button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lang button.active {
+      background: var(--amber);
+      color: #14110e;
+    }
+
+    .nav {
+      display: flex;
+      gap: 20px;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--bronze);
+      background: rgba(25, 21, 18, 0.95);
+      flex-wrap: wrap;
+    }
+
+    .nav a {
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 15px;
+      padding-bottom: 3px;
+      border-bottom: 2px solid transparent;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      color: var(--amber-glow);
+      border-bottom-color: var(--amber);
+    }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 28px auto;
+      padding: 0 18px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .graph-stage {
+      position: relative;
+      background: var(--paper);
+      border: 1px solid var(--bronze);
+      border-radius: 10px;
+      padding: 24px;
+      aspect-ratio: 16 / 10;
+      min-height: 430px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    .wires {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .wire {
+      fill: none;
+      stroke: var(--bronze);
+      stroke-width: 2.5;
+      transition: stroke 0.18s, filter 0.18s;
+    }
+
+    .wire.lit {
+      stroke: var(--amber-glow);
+      filter: drop-shadow(0 0 6px rgba(240, 190, 101, 0.6));
+    }
+
+    .node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(180deg, var(--paper-light), var(--paper));
+      color: var(--ink);
+      border: 1.5px solid var(--bronze);
+      border-radius: 8px;
+      padding: 12px 14px;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 600;
+      z-index: 2;
+      transition: border-color 0.18s, box-shadow 0.18s, color 0.18s;
+    }
+
+    .node:hover,
+    .node.active {
+      border-color: var(--amber-glow);
+      color: var(--amber-glow);
+      box-shadow: 0 0 16px rgba(216, 155, 60, 0.35);
+    }
+
+    .n-facts  { left: 50%; top: 18%; width: 220px; }
+    .n-core   { left: 50%; top: 50%; width: 230px; }
+    .n-blanks { left: 18%; top: 52%; width: 185px; }
+    .n-frames { left: 82%; top: 52%; width: 185px; }
+    .n-tech   { left: 32%; top: 83%; width: 225px; }
+    .n-links  { left: 68%; top: 83%; width: 195px; }
+
+    .card {
+      background: rgba(35, 28, 21, 0.96);
+      border: 1px solid var(--bronze);
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card h2 {
+      margin: 0 0 4px;
+      color: var(--amber-glow);
+      font-size: 18px;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .card .open-link {
+      color: var(--amber-glow);
+      text-decoration: none;
+      border: 1px solid var(--bronze);
+      border-radius: 6px;
+      padding: 8px 14px;
+      white-space: nowrap;
+    }
+
+    .card .open-link:hover {
+      border-color: var(--amber-glow);
+      background: rgba(216, 155, 60, 0.12);
+    }
+
+    @media (max-width: 760px) {
+      body { background-attachment: scroll; }
+      .graph-stage {
+        aspect-ratio: auto;
+        min-height: 0;
+        display: grid;
+        gap: 12px;
+      }
+      .wires { display: none; }
+      .node {
+        position: static;
+        transform: none;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="banner">
+    <div>
+      <h1>The Tangut Prophecy</h1>
+      <div class="sub" id="sub">Описание</div>
+    </div>
+    <div class="lang">
+      <button id="ruBtn" class="active" type="button">Ru</button>
+      <button id="enBtn" type="button">En</button>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <a href="index.html" class="active" id="navHome">Главная</a>
+    <a href="about.html" id="navAbout">Информация о сайте</a>
+    <a href="progress.html" id="navProgress">Ход расследования</a>
+    <a href="contact.html" id="navContact">Связь</a>
+  </nav>
+
+  <main class="wrap">
+    <section class="graph-stage" id="stage" aria-label="Карта расследования">
+      <svg class="wires" id="wires" aria-hidden="true"></svg>
+
+      <a class="node n-facts" data-node="facts" href="facts.html">Факты и гипотезы</a>
+      <a class="node n-core active" data-node="core" href="about.html">Тангут пророчества</a>
+      <a class="node n-blanks" data-node="blanks" href="blanks.html">Белые пятна</a>
+      <a class="node n-frames" data-node="frames" href="frames.html">Кадры</a>
+      <a class="node n-tech" data-node="tech" href="tech.html">Техническая информация</a>
+      <a class="node n-links" data-node="links" href="links.html">Ссылки</a>
+    </section>
+
+    <section class="card" id="inspector">
+      <div>
+        <h2 id="inspTitle">Тангут пророчества</h2>
+        <p id="inspText">Центр архива: хронология поиска, подтверждённые следы и статус материалов по моду.</p>
+      </div>
+      <a class="open-link" id="inspLink" href="about.html">Открыть раздел</a>
+    </section>
+  </main>
+
+  <script>
+    const i18n = {
+      ru: {
+        title: "The Tangut Prophecy — Архив",
+        sub: "Описание",
+        navHome: "Главная",
+        navAbout: "Информация о сайте",
+        navProgress: "Ход расследования",
+        navContact: "Связь",
+        openBtn: "Открыть раздел",
+        labels: {
+          facts: "Факты и гипотезы",
+          core: "Тангут пророчества",
+          blanks: "Белые пятна",
+          frames: "Кадры",
+          tech: "Техническая информация",
+          links: "Ссылки"
+        },
+        notes: {
+          facts: ["Факты и гипотезы", "Разделяем подтверждённые детали и версии сообщества.", "facts.html"],
+          core: ["Тангут пророчества", "Центр архива: хронология поиска, подтверждённые следы и статус материалов по моду.", "about.html"],
+          blanks: ["Белые пятна", "Ненайденные сборки, диздоки, саундтрек и ранние рендеры.", "blanks.html"],
+          frames: ["Кадры", "Скриншоты с ModDB и архивов с датами и контекстом.", "frames.html"],
+          tech: ["Техническая информация", "Заметки по базе Fallout 2 / FOnline и форматам материалов.", "tech.html"],
+          links: ["Ссылки", "ModDB, Wayback Machine, треды на Reddit и зеркала.", "links.html"]
+        }
+      },
+      en: {
+        title: "The Tangut Prophecy — Archive",
+        sub: "Description",
+        navHome: "Home",
+        navAbout: "Site info",
+        navProgress: "Investigation log",
+        navContact: "Contact",
+        openBtn: "Open section",
+        labels: {
+          facts: "Facts and hypotheses",
+          core: "Tangut prophecy",
+          blanks: "Blind spots",
+          frames: "Frames",
+          tech: "Technical information",
+          links: "Links"
+        },
+        notes: {
+          facts: ["Facts and hypotheses", "Confirmed records separated from community speculation.", "facts.html"],
+          core: ["Tangut prophecy", "Archive hub: search timeline, verified traces, and mod status.", "about.html"],
+          blanks: ["Blind spots", "Missing builds, design docs, audio, and early renders.", "blanks.html"],
+          frames: ["Frames", "ModDB and archived captures with dates and context.", "frames.html"],
+          tech: ["Technical information", "Fallout 2 / FOnline notes and asset observations.", "tech.html"],
+          links: ["Links", "ModDB, Wayback Machine, Reddit threads, and mirrors.", "links.html"]
+        }
+      }
+    };
+
+    let lang = localStorage.getItem("tangutLang") === "en" ? "en" : "ru";
+    let active = "core";
+
+    const stage = document.getElementById("stage");
+    const svg = document.getElementById("wires");
+    const nodes = [...document.querySelectorAll(".node")];
+    const branches = ["facts", "blanks", "frames", "tech", "links"];
+
+    function drawWires() {
+      if (window.innerWidth <= 760) {
+        svg.innerHTML = "";
+        return;
+      }
+      const sRect = stage.getBoundingClientRect();
+      const coreEl = document.querySelector('[data-node="core"]');
+      const cRect = coreEl.getBoundingClientRect();
+      const cx = cRect.left - sRect.left + cRect.width / 2;
+      const cy = cRect.top - sRect.top + cRect.height / 2;
+
+      svg.setAttribute("viewBox", `0 0 ${sRect.width} ${sRect.height}`);
+      svg.innerHTML = "";
+
+      branches.forEach((key) => {
+        const el = document.querySelector(`[data-node="${key}"]`);
+        const r = el.getBoundingClientRect();
+        const nx = r.left - sRect.left + r.width / 2;
+        const ny = r.top - sRect.top + r.height / 2;
+
+        let x1 = cx, y1 = cy, x2 = nx, y2 = ny;
+        if (key === "facts") {
+          y1 = cRect.top - sRect.top;
+          y2 = r.bottom - sRect.top;
+        } else if (key === "blanks") {
+          x1 = cRect.left - sRect.left;
+          x2 = r.right - sRect.left;
+        } else if (key === "frames") {
+          x1 = cRect.right - sRect.left;
+          x2 = r.left - sRect.left;
+        } else {
+          y1 = cRect.bottom - sRect.top;
+          y2 = r.top - sRect.top;
+        }
+
+        const midY = (y1 + y2) / 2;
+        const d = (key === "blanks" || key === "frames")
+          ? `M ${x1} ${y1} L ${(x1 + x2) / 2} ${y1} L ${(x1 + x2) / 2} ${y2} L ${x2} ${y2}`
+          : `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`;
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("class", "wire");
+        path.dataset.wire = key;
+        path.setAttribute("d", d);
+        svg.appendChild(path);
+      });
+    }
+
+    function setLit(key, lit) {
+      svg.querySelectorAll(".wire").forEach((w) => {
+        if (key === "core" || w.dataset.wire === key) {
+          w.classList.toggle("lit", lit);
+        }
+      });
+    }
+
+    function render() {
+      const d = i18n[lang];
+      document.documentElement.lang = lang;
+      document.title = d.title;
+      localStorage.setItem("tangutLang", lang);
+
+      document.getElementById("sub").textContent = d.sub;
+      document.getElementById("navHome").textContent = d.navHome;
+      document.getElementById("navAbout").textContent = d.navAbout;
+      document.getElementById("navProgress").textContent = d.navProgress;
+      document.getElementById("navContact").textContent = d.navContact;
+
+      nodes.forEach((n) => {
+        const k = n.dataset.node;
+        n.textContent = d.labels[k];
+        n.classList.toggle("active", k === active);
+      });
+
+      const [t, body, href] = d.notes[active];
+      document.getElementById("inspTitle").textContent = t;
+      document.getElementById("inspText").textContent = body;
+      const openLink = document.getElementById("inspLink");
+      openLink.textContent = d.openBtn;
+      openLink.href = href;
+
+      document.getElementById("ruBtn").classList.toggle("active", lang === "ru");
+      document.getElementById("enBtn").classList.toggle("active", lang === "en");
+
+      requestAnimationFrame(drawWires);
+    }
+
+    nodes.forEach((n) => {
+      const k = n.dataset.node;
+      n.addEventListener("mouseenter", () => {
+        setLit(k, true);
+        active = k;
+        render();
+      });
+      n.addEventListener("mouseleave", () => setLit(k, false));
+    });
+
+    document.getElementById("ruBtn").addEventListener("click", () => { lang = "ru"; render(); });
+    document.getElementById("enBtn").addEventListener("click", () => { lang = "en"; render(); });
+    window.addEventListener("resize", drawWires);
+
+    render();
+  </script>
+</body>
+</html>
